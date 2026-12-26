@@ -48,3 +48,7 @@ LLM_MEGA_PROMPT.md
 .opencode/
 design-system/
 *.tsbuildinfo
+
+# Private, kept on this computer only
+Cover_Letter*
+PRODUCT_IDEAS.md
