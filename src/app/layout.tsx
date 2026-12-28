@@ -1,46 +1,30 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { Anybody, Schibsted_Grotesk } from 'next/font/google';
+import { asset, me } from '@/data/content';
 import './globals.css';
 
+const display = Anybody({ subsets: ['latin'], axes: ['wdth'], variable: '--font-display' });
+const text = Schibsted_Grotesk({ subsets: ['latin'], variable: '--font-text' });
+
+const title = 'Ahmed Badr, computer vision and software';
+const description =
+  'Ahmed Badr builds software that sees: computer vision, drone swarms and the systems around them. Master’s student at Alamein International University and national team taekwondo athlete.';
+
 export const metadata: Metadata = {
-  title: 'Ahmed Badr | AI Researcher & Robotics Engineer',
-  description:
-    'Engineering the nexus of sentient vision and autonomous control. SOTA research meets championship-level execution.',
-  keywords: [
-    'Ahmed Badr',
-    'AI Researcher',
-    'Robotics Engineer',
-    'Computer Vision',
-    'Deep Learning',
-    'ROS 2',
-    'Autonomous Systems',
-    'Sensor Fusion',
-    'Reinforcement Learning',
-    'Portfolio',
-  ],
-  authors: [{ name: 'Ahmed Badr' }],
-  openGraph: {
-    title: 'Ahmed Badr | AI Researcher & Robotics Engineer',
-    description:
-      'Engineering the nexus of sentient vision and autonomous control. SOTA research meets championship-level execution.',
-    type: 'website',
-    locale: 'en_US',
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://ahmedislamfarouk.github.io'),
+  title,
+  description,
+  authors: [{ name: me.fullName }],
+  openGraph: { title, description, type: 'website', images: [asset('/og.png')] },
+  twitter: { card: 'summary_large_image' },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: '#0b1c4a' };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="antialiased">
-        {children}
-      </body>
+    <html lang="en" className={`${display.variable} ${text.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

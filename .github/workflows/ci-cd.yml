@@ -31,10 +31,15 @@ jobs:
 
       - name: Build 🏗️
         run: npm run build
+        env:
+          # Served from github.io/Portfolio. Clear this when a custom domain is used.
+          NEXT_PUBLIC_BASE_PATH: /Portfolio
 
       - name: Deploy 🚀
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
+          publish_dir: ./out
+          # Only the latest build is kept, so anything taken off the site is off this branch too
+          force_orphan: true

@@ -1,502 +1,910 @@
-/* ============================================================
-   Ahmed Badr Portfolio — Scroll-Driven Cinematic Experience
-   GSAP ScrollTrigger · Lenis Smooth Scroll · Dark Mode
-   ============================================================ */
-
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
-@import "tailwindcss";
-
-/* ─── Theme Tokens ─────────────────────────────────────── */
-@theme {
-  /* Fonts */
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-
-  /* ── Palette ─────────────────────────────────────────── */
-  --color-base-950: #0A0A0A;
-  --color-base-900: #111111;
-  --color-base-800: #1A1A1A;
-  --color-base-700: #252525;
-  --color-base-600: #333333;
-
-  --color-accent: #06B6D4;
-  --color-accent-dim: #0891B2;
-  --color-accent-glow: rgba(6, 182, 212, 0.15);
-  --color-text-primary: #FFFFFF;
-  --color-text-secondary: rgba(255, 255, 255, 0.5);
-  --color-text-tertiary: rgba(255, 255, 255, 0.25);
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-accent: rgba(6, 182, 212, 0.3);
-
-  /* ═══════════════════════════════════════════════════════════
-     Keyframe Animations
-     ═══════════════════════════════════════════════════════════ */
-
-  @keyframes cursor-blink {
-    0%, 100% { opacity: 1; }
-    50%      { opacity: 0; }
-  }
-
-  @keyframes status-pulse {
-    0%, 100% { opacity: 1; }
-    50%      { opacity: 0.5; }
-  }
-
-  @keyframes scroll-indicator {
-    0%, 100% { transform: translateY(0); opacity: 1; }
-    50%      { transform: translateY(8px); opacity: 0.4; }
-  }
-
-  @keyframes glow-pulse {
-    0%, 100% { opacity: 0.4; }
-    50%      { opacity: 0.8; }
-  }
-
-  @keyframes gradient-shift {
-    0%   { background-position: 0% 50%; }
-    50%  { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-
-  @keyframes marquee-scroll {
-    0%   { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-  }
-
-  @keyframes dot-pulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.4); }
-    50%      { transform: scale(1.2); box-shadow: 0 0 0 8px rgba(6, 182, 212, 0); }
-  }
+:root {
+  --mat: #e4eaf1;
+  --paper: #f6f8fb;
+  --ink: #0d1730;
+  --ink-soft: #47536e;
+  --line: #bcc7d6;
+  --red: #d3132f;
+  --blue: #1440c8;
+  --viewer: #2f3033; /* RViz background, sampled from the footage */
+  --gutter: clamp(1.1rem, 4vw, 4rem);
+  --display: var(--font-display), 'Arial Black', sans-serif;
 }
 
-/* ═════════════════════════════════════════════════════════════
-   BASE LAYER
-   ═════════════════════════════════════════════════════════════ */
-@layer base {
-  :root {
-    color-scheme: dark;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-  }
-
-  html {
-    font-family: var(--font-sans);
-  }
-
-  body {
-    background-color: var(--color-base-950);
-    color: var(--color-text-primary);
-    font-family: var(--font-sans);
-    font-size: 16px;
-    letter-spacing: -0.01em;
-    line-height: 1.6;
-    overflow-x: hidden;
-  }
-
-  /* Monospace defaults */
-  code, .mono {
-    font-family: var(--font-mono);
-  }
-
-  /* Focus ring */
-  :focus-visible {
-    outline: 1px solid var(--color-accent);
-    outline-offset: 2px;
-  }
-
-  /* Selection */
-  ::selection {
-    background: rgba(6, 182, 212, 0.3);
-    color: #ffffff;
-  }
-}
-
-/* ═════════════════════════════════════════════════════════════
-   COMPONENT LAYER
-   ═════════════════════════════════════════════════════════════ */
-@layer components {
-
-  /* ── Terminal Cursor ─────────────────────────────────── */
-  .terminal-cursor {
-    @apply inline-block w-[2px] h-[1em] bg-accent ml-0.5 align-middle;
-    animation: cursor-blink 1s step-end infinite;
-  }
-
-  /* ── Status Indicator ────────────────────────────────── */
-  .status-indicator {
-    @apply w-1.5 h-1.5 rounded-full bg-accent relative inline-block;
-  }
-  .status-indicator::after {
-    content: '';
-    @apply absolute inset-0 rounded-full bg-accent;
-    animation: status-pulse 2s ease-in-out infinite;
-  }
-
-  /* ── Section Divider ─────────────────────────────────── */
-  .section-divider {
-    @apply w-full h-px bg-border my-16 md:my-24;
-  }
-
-  /* ── Data Label (monospace, uppercase, tiny) ─────────── */
-  .data-label {
-    @apply font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-text-secondary;
-  }
-
-  /* ── Data Value ──────────────────────────────────────── */
-  .data-value {
-    @apply font-mono text-sm text-text-primary;
-  }
-
-  /* ── Grid Card (border only, no shadow) ──────────────── */
-  .grid-card {
-    @apply border border-border bg-base-950 overflow-hidden;
-    transition: border-color 0.3s ease, transform 0.3s ease;
-  }
-  .grid-card:hover {
-    border-color: var(--color-border-accent);
-  }
-
-  /* ── Link Arrow ──────────────────────────────────────── */
-  .link-arrow {
-    @apply font-mono text-accent transition-transform duration-300;
-  }
-  .link-arrow:hover {
-    transform: translateX(4px);
-  }
-
-  /* ── Dot Grid (for background) ───────────────────────── */
-  .dot-grid {
-    background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-
-  /* ── Neural Glow Effect ──────────────────────────────── */
-  .neural-glow {
-    box-shadow: 0 0 40px rgba(6, 182, 212, 0.1),
-                0 0 80px rgba(6, 182, 212, 0.05);
-  }
-
-  /* ── Hero Name Shrink ────────────────────────────────── */
-  .hero-name {
-    font-family: var(--font-display);
-    font-weight: 700;
-    text-transform: uppercase;
-    line-height: 0.9;
-    letter-spacing: -0.03em;
-    will-change: font-size, transform, opacity;
-  }
-
-  /* ── Hero Gradient Background ────────────────────────── */
-  .hero-gradient {
-    background: linear-gradient(
-      135deg,
-      #0A0A0A 0%,
-      #0A1A2A 25%,
-      #0A0A1A 50%,
-      #1A0A2A 75%,
-      #0A0A0A 100%
-    );
-    background-size: 400% 400%;
-    animation: gradient-shift 15s ease infinite;
-    will-change: background-position;
-  }
-
-  /* ── Marquee Container ───────────────────────────────── */
-  .marquee-container {
-    overflow: hidden;
-    white-space: nowrap;
-    will-change: transform;
-  }
-
-  .marquee-track {
-    display: inline-flex;
-    animation: marquee-scroll 30s linear infinite;
-    will-change: transform;
-  }
-
-  .marquee-track:hover {
-    animation-play-state: paused;
-  }
-
-  /* ── Timeline Line ───────────────────────────────────── */
-  .timeline-line {
-    stroke-dasharray: var(--line-length, 1000);
-    stroke-dashoffset: var(--line-length, 1000);
-    will-change: stroke-dashoffset;
-  }
-
-  /* ── Timeline Dot ────────────────────────────────────── */
-  .timeline-dot {
-    transition: all 0.3s ease;
-  }
-
-  .timeline-dot.active {
-    animation: dot-pulse 2s ease-in-out infinite;
-  }
-
-  /* ── Project Card 3D Tilt ────────────────────────────── */
-  .project-card-3d {
-    transform-style: preserve-3d;
-    perspective: 1000px;
-    will-change: transform;
-  }
-
-  .project-card-inner {
-    transition: transform 0.15s ease-out;
-    transform-style: preserve-3d;
-  }
-
-  /* ── Underline Hover Animation ───────────────────────── */
-  .hover-underline {
-    position: relative;
-    display: inline-block;
-  }
-
-  .hover-underline::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 0;
-    height: 1px;
-    background-color: var(--color-accent);
-    transition: width 0.3s ease;
-  }
-
-  .hover-underline:hover::after {
-    width: 100%;
-  }
-
-  /* ── Section Reveal Mask ─────────────────────────────── */
-  .reveal-mask {
-    clip-path: inset(0 100% 0 0);
-    will-change: clip-path;
-  }
-
-  /* ── Lenis overrides ──────────────────────────────────── */
-  html.lenis,
-  html.lenis body {
-    height: auto;
-  }
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-  }
-  .lenis.lenis-smooth [data-lenis-prevent] {
-    overscroll-behavior: contain;
-  }
-  .lenis.lenis-stopped {
-    overflow: hidden;
-  }
-}
-
-/* ═════════════════════════════════════════════════════════════
-   UTILITY LAYER
-   ═════════════════════════════════════════════════════════════ */
-@layer utilities {
-  .tracking-mono {
-    letter-spacing: 0.08em;
-  }
-
-  .leading-tight-display {
-    line-height: 0.92;
-  }
-
-  /* ── Will-change hints for GSAP ──────────────────────── */
-  .gsap-will-change {
-    will-change: transform, opacity;
-  }
-
-  .gsap-transform {
-    will-change: transform;
-  }
-}
-
-/* ═════════════════════════════════════════════════════════════
-   SCROLLBAR — Minimal
-   ═════════════════════════════════════════════════════════════ */
-::-webkit-scrollbar {
-  width: 3px;
-}
-::-webkit-scrollbar-track {
-  background: var(--color-base-950);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--color-base-700);
-  border-radius: 1px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-accent);
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 * {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-base-700) var(--color-base-950);
+  margin: 0;
 }
 
-/* ═════════════════════════════════════════════════════════════
-   3D CANVAS
-   ═════════════════════════════════════════════════════════════ */
+html {
+  background: var(--mat);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--font-text), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+video,
 canvas {
   display: block;
-  outline: none;
-  touch-action: none;
+  max-width: 100%;
 }
 
-/* ═════════════════════════════════════════════════════════════
-   MINECRAFT SKYBLOCK STYLES
-   ═════════════════════════════════════════════════════════════ */
-
-/* Minecraft pixelated font */
-@font-face {
-  font-family: 'Minecraft';
-  src: url('https://fonts.cdnfonts.com/css/minecraft-font') format('woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
+ul,
+ol {
+  list-style: none;
+  padding: 0;
 }
 
-/* Skyblock gradient backgrounds */
-.skyblock-gradient {
-  background: linear-gradient(
-    180deg,
-    #1a237e 0%,
-    #4fc3f7 30%,
-    #81d4fa 60%,
-    #b3e5fc 80%,
-    #e1f5fe 100%
-  );
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
-/* Voxel-style borders */
-.voxel-border {
-  border: 3px solid #333;
-  box-shadow:
-    inset -2px -2px 0 0 #1a1a1a,
-    inset 2px 2px 0 0 #555,
-    4px 4px 0 0 rgba(0, 0, 0, 0.3);
+a:hover {
+  text-decoration-thickness: 3px;
 }
 
-/* Minecraft button style */
-.minecraft-btn {
-  background: linear-gradient(180deg, #7a7a7a 0%, #5a5a5a 50%, #4a4a4a 50%, #3a3a3a 100%);
-  border: 2px solid #000;
-  box-shadow:
-    inset -2px -2px 0 0 #333,
-    inset 2px 2px 0 0 #888;
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(2.4rem, 7vw, 5.5rem);
+  font-variation-settings: 'wdth' 130;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+h3 {
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  font-variation-settings: 'wdth' 108;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+p {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+.quiet {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.sr-only {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.skip {
+  background: var(--ink);
   color: #fff;
-  font-family: 'Minecraft', monospace;
-  text-shadow: 2px 2px 0 #3f3f3f;
-  padding: 8px 16px;
+  left: 1rem;
+  padding: 0.6rem 1rem;
+  position: absolute;
+  top: -5rem;
+  z-index: 10;
+}
+
+.skip:focus {
+  top: 1rem;
+}
+
+.button {
+  background: var(--ink);
+  border: 0;
+  color: #fff;
   cursor: pointer;
-  transition: all 0.1s;
+  font: 600 1rem/1 var(--font-text), system-ui, sans-serif;
+  min-height: 2.75rem;
+  padding: 0 1.3rem;
 }
 
-.minecraft-btn:hover {
-  background: linear-gradient(180deg, #8a8a8a 0%, #6a6a6a 50%, #5a5a5a 50%, #4a4a4a 100%);
+.button:hover {
+  background: var(--blue);
 }
 
-.minecraft-btn:active {
-  transform: translateY(2px);
-  box-shadow:
-    inset -2px -2px 0 0 #333,
-    inset 2px 2px 0 0 #666;
+.button:active {
+  translate: 0 1px;
 }
 
-/* Floating animation for items */
-@keyframes float {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-5px) rotate(1deg); }
-  50% { transform: translateY(0) rotate(0deg); }
-  75% { transform: translateY(5px) rotate(-1deg); }
+/* One long film. The canvas stays put; the page only supplies scroll distance and captions. */
+
+.nav {
+  color: #fff;
+  display: flex;
+  font-weight: 600;
+  inset: 0 0 auto;
+  justify-content: space-between;
+  padding: 0.7rem var(--gutter);
+  position: fixed;
+  z-index: 5;
 }
 
-/* Portal glow animation */
-@keyframes portal-glow {
-  0%, 100% {
-    box-shadow: 0 0 20px #9C27B0, 0 0 40px #9C27B080, 0 0 60px #9C27B040;
-  }
+.nav::before {
+  background: linear-gradient(rgb(6 11 36 / 0.6), transparent);
+  content: '';
+  inset: 0 0 -2.2rem;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+.nav nav {
+  display: flex;
+  gap: clamp(0.9rem, 2.2vw, 2rem);
+}
+
+.nav a {
+  padding-block: 0.5rem;
+  text-decoration: none;
+}
+
+.nav a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+.film {
+  background: #0b1030;
+  color: #fff;
+  height: calc(var(--end) * 80vh + 100vh);
+  position: relative;
+}
+
+.chapter {
+  height: 1px;
+  left: 0;
+  position: absolute;
+  top: calc((100% - 100vh) * var(--u) / var(--end));
+  width: 1px;
+}
+
+.sky {
+  background: linear-gradient(#1b1f4e, #57548c 45%, #e59a78 66%, #1a2148 66.5%, #070d24);
+  height: 100vh;
+  height: 100lvh;
+  inset: 0 0 auto;
+  position: fixed;
+  width: 100%;
+}
+
+.sky[data-state='loading'] {
+  visibility: hidden;
+}
+
+.film[data-state='loading'] {
+  background: linear-gradient(#17123a, #6d3f63 55vh, #d9805c 74vh, #14173f 74.5vh, #070d24 100vh);
+}
+
+.film-stage {
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  position: sticky;
+  top: 0;
+}
+
+.film-lens {
+  background: #0a1430;
+  inset: 0;
+  position: absolute;
+  visibility: hidden;
+}
+
+.film-lens video {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.film-lens::after {
+  background: linear-gradient(transparent 55%, rgb(5 12 32 / 0.72));
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+.film-name {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+}
+
+.still {
+  display: none;
+}
+
+/* Captions */
+
+.cap {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  text-shadow: 0 0 18px rgb(5 10 36 / 0.7);
+}
+
+.cap[data-live='true'] {
+  pointer-events: auto;
+}
+
+.cap p {
+  font-size: clamp(1.05rem, 1.5vw, 1.4rem);
+  line-height: 1.45;
+}
+
+.cap .fine {
+  color: #d5dcec;
+  font-size: clamp(0.95rem, 1.05vw, 1.05rem);
+  line-height: 1.5;
+}
+
+.cap .big,
+.cap h2:not(.sr-only),
+.film-name {
+  font-family: var(--display);
+  font-size: clamp(2.3rem, 6.2vw, 6.4rem);
+  font-variation-settings: 'wdth' 112;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  max-width: none;
+  text-wrap: balance;
+}
+
+.cap .big + p,
+.cap h2 + p {
+  margin-top: 1rem;
+}
+
+.cap-open {
+  bottom: clamp(2rem, 6vh, 4rem);
+  inset-inline: var(--gutter);
+}
+
+.cap-open .big {
+  font-size: clamp(1.5rem, 2.6vw, 2.6rem);
+}
+
+.cap p.cue {
+  animation: cue 2.4s ease-in-out infinite;
+  bottom: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  left: 50%;
+  margin: 0 0 0 -2.9rem;
+  position: absolute;
+  white-space: nowrap;
+}
+.film[data-still] .cue {
+  animation: none;
+}
+
+@keyframes cue {
   50% {
-    box-shadow: 0 0 30px #9C27B0, 0 0 60px #9C27B080, 0 0 90px #9C27B040;
+    translate: 0 0.45rem;
   }
 }
 
-/* Torch flicker */
-@keyframes torch-flicker {
-  0%, 100% { opacity: 1; filter: brightness(1); }
-  25% { opacity: 0.9; filter: brightness(0.95); }
-  50% { opacity: 1; filter: brightness(1.05); }
-  75% { opacity: 0.95; filter: brightness(1); }
+.cap-lens {
+  bottom: clamp(5rem, 11vh, 7rem);
+  left: var(--gutter);
 }
 
-/* Crop growth sway */
-@keyframes crop-sway {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(1deg); }
-  75% { transform: rotate(-1deg); }
+.cap-swarm,
+.cap-more {
+  bottom: clamp(4.5rem, 10vh, 7rem);
+  inset-inline: var(--gutter);
+  text-align: center;
 }
 
-/* Water shimmer */
-@keyframes water-shimmer {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 0.6; }
+.cap-swarm .big {
+  font-size: clamp(2.4rem, 5.3vw, 5.6rem);
 }
 
-/* Enchanting particles */
-@keyframes enchant-particle {
-  0% {
-    transform: translateY(0) rotate(0deg);
-    opacity: 0;
+.cap-more .big {
+  font-size: clamp(1.9rem, 4.6vw, 4.6rem);
+}
+
+.cap-more p {
+  margin-inline: auto;
+}
+
+.cap-medal {
+  align-content: center;
+  inset-block: 0;
+  left: var(--gutter);
+  max-width: 54vw;
+}
+
+.cap-medal h2 {
+  font-size: clamp(3rem, 7.7vw, 8.6rem) !important;
+  line-height: 0.88;
+}
+
+.cap-medal p {
+  font-size: clamp(1.2rem, 1.9vw, 1.7rem);
+}
+
+.cap-open::before,
+.cap-swarm::before,
+.cap-more::before,
+.cap-contact::before {
+  background: linear-gradient(transparent, rgb(9 12 40 / 0.72));
+  content: '';
+  height: 34vh;
+  inset: auto calc(-1 * var(--gutter)) calc(-1 * clamp(4.5rem, 10vh, 7rem));
+  position: absolute;
+  z-index: -1;
+}
+
+/* Text beside the subject, on its own shade so it reads over bright cloud */
+.side {
+  align-content: center;
+  inset-block: 0;
+  width: 40vw;
+}
+
+.side::before {
+  background: linear-gradient(to var(--from), rgb(9 14 46 / 0.86), rgb(9 14 46 / 0.62) 55%, transparent);
+  content: '';
+  inset: 0;
+  position: absolute;
+  z-index: -1;
+}
+
+.side-left {
+  --from: right;
+  left: 0;
+  padding: 0 4vw 0 var(--gutter);
+}
+
+.side-right {
+  --from: left;
+  padding: 0 var(--gutter) 0 6vw;
+  right: 0;
+  width: 46vw;
+}
+
+.side .big {
+  font-size: clamp(1.9rem, 3.7vw, 3.9rem);
+  line-height: 1;
+}
+
+.side .fine {
+  margin-top: 1rem;
+}
+
+.stop p {
+  display: grid;
+  margin-top: 1.4rem;
+}
+
+.stop .fine {
+  margin-top: 0.1rem;
+}
+
+.stack {
+  display: grid;
+  margin-top: clamp(0.8rem, 2.4vh, 1.8rem);
+}
+
+/* The line being read is bright, and so are its towers */
+.stack li {
+  display: grid;
+  opacity: 0.62;
+  padding-block: clamp(0.25rem, 0.9vh, 0.6rem);
+  transition: opacity 0.25s;
+}
+
+.stack li[data-on='true'] {
+  opacity: 1;
+}
+
+.stack strong {
+  font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+}
+
+.cap-contact {
+  align-content: end;
+  display: grid;
+  gap: 1.2rem;
+  inset: 40% 0 0;
+  justify-items: center;
+  padding: 2rem var(--gutter) clamp(2.8rem, 6vh, 4.5rem);
+  text-align: center;
+}
+
+.cap-contact .email {
+  font-family: var(--display);
+  font-size: clamp(1.05rem, 2.7vw, 2.4rem);
+  font-variation-settings: 'wdth' 100;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.cap-contact p {
+  max-width: none;
+}
+
+.cap-contact ul {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 2rem;
+  justify-content: center;
+}
+
+.cap-contact li a {
+  display: inline-block;
+  padding-block: 0.3rem;
+}
+
+.callout p {
+  text-shadow: 0 0 5px rgb(5 12 40 / 0.9), 0 0 18px rgb(5 12 40 / 0.9);
+}
+
+.callout {
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+}
+
+.callout p {
+  display: grid;
+  position: absolute;
+  width: max-content;
+}
+
+.callout::before {
+  background: #fff;
+  border-radius: 50%;
+  content: '';
+  height: 9px;
+  left: -4px;
+  position: absolute;
+  top: -4px;
+  width: 9px;
+}
+
+.callout::after {
+  background: #fff;
+  content: '';
+  height: 2px;
+  left: 0;
+  position: absolute;
+  rotate: var(--turn);
+  scale: var(--draw, 0) 1;
+  top: -1px;
+  transform-origin: 0 50%;
+  width: var(--reach);
+}
+
+.callout strong {
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 2.8vw, 2.7rem);
+  font-variation-settings: 'wdth' 112;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.callout span {
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+}
+
+.callout-eye {
+  --reach: clamp(4rem, 13vw, 13rem);
+  --turn: 142deg;
+}
+
+.callout-eye p {
+  right: calc(var(--reach) * 0.79 + 0.6rem);
+  text-align: right;
+  top: calc(var(--reach) * 0.616 - 1rem);
+}
+
+.callout-brain {
+  --reach: clamp(6rem, 19vw, 19rem);
+  --turn: 205deg;
+}
+
+.callout-brain p {
+  bottom: calc(var(--reach) * 0.42 - 1.4rem);
+  right: calc(var(--reach) * 0.906 + 0.6rem);
+  text-align: right;
+}
+
+.callout-team {
+  --reach: clamp(4rem, 9vw, 9rem);
+  --turn: 90deg;
+}
+
+.callout-team p {
+  right: -5rem;
+  text-align: right;
+  top: calc(var(--reach) + 0.6rem);
+}
+
+.film-pause {
+  background: none;
+  border: 0;
+  bottom: 0.4rem;
+  color: #fff;
+  cursor: pointer;
+  font: 600 0.95rem/1 var(--font-text), system-ui, sans-serif;
+  min-height: 2.75rem;
+  padding: 0;
+  position: absolute;
+  right: var(--gutter);
+  text-shadow: 0 0 10px rgb(5 12 32 / 0.7);
+}
+
+.film-pause:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.2em;
+}
+
+/* CV */
+
+.cv {
+  background: #fff;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  margin: clamp(0rem, 3vw, 3rem) auto;
+  max-width: 54rem;
+  padding: clamp(1.2rem, 5vw, 4rem);
+}
+
+.cv-bar {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2.5rem;
+}
+
+.cv h1 {
+  font-size: clamp(1.6rem, 4.4vw, 2.3rem);
+  font-variation-settings: 'wdth' 110;
+  line-height: 1.1;
+  margin-bottom: 0.7rem;
+}
+
+.cv h2 {
+  border-bottom: 2px solid var(--ink);
+  font-size: 1.25rem;
+  letter-spacing: 0;
+  line-height: 1.2;
+  margin-block: 1.9rem 0.8rem;
+  padding-bottom: 0.3rem;
+}
+
+.cv h3 {
+  font: 700 1rem/1.4 var(--font-text), system-ui, sans-serif;
+  text-wrap: pretty;
+}
+
+.cv p,
+.cv dd {
+  max-width: none;
+}
+
+.cv article {
+  break-inside: avoid;
+  display: grid;
+  column-gap: 1.5rem;
+  grid-template-columns: 1fr auto;
+  margin-bottom: 0.85rem;
+}
+
+.cv article p:last-child,
+.cv article.full > * {
+  grid-column: 1 / -1;
+}
+
+.cv dl {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.cv dl div {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+}
+
+.cv dt {
+  font-weight: 700;
+}
+
+@media print {
+  @page {
+    margin: 12mm 14mm;
   }
-  20% {
-    opacity: 1;
+
+  body,
+  html,
+  .cv {
+    background: #fff;
   }
-  100% {
-    transform: translateY(-20px) rotate(180deg);
-    opacity: 0;
+
+  .cv {
+    font-size: 9.2pt;
+    margin: 0;
+    max-width: none;
+    padding: 0;
+  }
+
+  .cv-bar {
+    display: none;
+  }
+
+  .cv h2 {
+    break-after: avoid;
+    margin-block: 1rem 0.5rem;
+  }
+
+  .cv article {
+    margin-bottom: 0.5rem;
   }
 }
 
-/* Reduced motion for Minecraft world */
-@media (prefers-reduced-motion: reduce) {
-  .minecraft-btn:hover {
-    transform: none;
+/* The drone and the clip's own camera views sit along the bottom, so the caption goes above them */
+.cap-lens {
+  bottom: auto;
+  top: clamp(4.5rem, 11vh, 7rem);
+}
+
+.film-lens::after {
+  background: linear-gradient(rgb(5 12 32 / 0.78), transparent 52%);
+}
+
+@media (min-width: 701px) and (max-aspect-ratio: 9/10) {
+  .side .big {
+    font-size: 3.2rem;
   }
 }
 
-/* ═════════════════════════════════════════════════════════════
-   REDUCED MOTION — disable all GSAP animations
-   ═════════════════════════════════════════════════════════════ */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+/* Tall screens: the subject is above, the words below */
+@media (max-aspect-ratio: 9/10) {
+  .side {
+    --from: top;
+    align-content: end;
+    inset: 46% 0 0;
+    padding: 5rem var(--gutter) 4.6rem;
+    width: auto;
   }
 
-  /* Disable 3D canvas animations */
-  canvas {
-    display: none !important;
+  .cap-medal {
+    align-content: end;
+    max-width: none;
+    padding-bottom: 5.4rem;
+    right: var(--gutter);
   }
 
-  /* Show all elements immediately */
-  .gsap-will-change,
-  .gsap-transform {
-    opacity: 1 !important;
+  .stop p {
+    margin-top: 0.9rem;
+  }
+
+  .cap-open {
+    bottom: 4.4rem;
+  }
+
+  .cap p.cue {
+    bottom: -2.9rem;
+    left: 0;
+    margin: 0;
+  }
+
+}
+
+@media (max-width: 700px) {
+  .nav {
+    font-size: 0.875rem;
+  }
+
+  .nav nav {
+    gap: clamp(0.55rem, 2.8vw, 0.9rem);
+  }
+
+  .stack {
+    margin-top: 0.4rem;
+  }
+
+  .stack li {
+    line-height: 1.3;
+    padding-block: 0.28rem;
+  }
+
+  .stack strong {
+    font-size: 1rem;
+  }
+
+  .stack span {
+    font-size: 0.92rem;
+  }
+
+  .cap-medal h2 {
+    font-size: 14vw !important;
+  }
+
+  /* No room beside the drone, so the labels line up under it */
+  .callout {
+    left: var(--gutter);
+    top: calc(68% + var(--row) * 4.4rem);
     transform: none !important;
   }
 
-  /* Reset clip paths */
-  .reveal-mask {
-    clip-path: none !important;
+  .callout p {
+    position: static;
+    text-align: left;
   }
 
-  /* Stop marquee */
-  .marquee-track {
-    animation: none !important;
+  .callout::before,
+  .callout::after {
+    display: none;
+  }
+
+  .callout-eye {
+    --row: 0;
+  }
+
+  .callout-brain {
+    --row: 1;
+  }
+
+  .callout-team {
+    --row: 2;
+  }
+
+  .cv dl div {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The smallest phones still fit the whole menu */
+@media (max-width: 379px) {
+  .nav {
+    font-size: 0.8rem;
+  }
+
+  .nav nav {
+    gap: 0.45rem;
+  }
+}
+
+/* A phone on its side: only the title and the list fit */
+@media (max-height: 500px) {
+  .stack {
+    margin-top: 0.3rem;
+  }
+
+  .stack li {
+    font-size: 0.85rem;
+    line-height: 1.25;
+    padding-block: 0.12rem;
+  }
+
+  .stack strong {
+    font-size: 0.95rem;
+  }
+
+  .side .big {
+    font-size: 1.6rem;
+  }
+
+  .stop p {
+    line-height: 1.3;
+    margin-top: 0.5rem;
+  }
+
+}
+
+/* Without WebGL the same words become an ordinary page */
+.film[data-state='off'] {
+  background: linear-gradient(#12173f, #070b22 40rem);
+  height: auto;
+}
+
+.film[data-state='off'] :is(.sky, .film-lens, .film-pause, .cue, .callout, .chapter) {
+  display: none;
+}
+
+.film[data-state='off'] .film-stage {
+  display: grid;
+  gap: clamp(3rem, 8vw, 6rem);
+  height: auto;
+  overflow: visible;
+  padding: 7rem var(--gutter) 4rem;
+  position: static;
+}
+
+.film[data-state='off'] .film-name {
+  clip-path: none;
+  font-size: clamp(3.4rem, 13vw, 13rem);
+  height: auto;
+  position: static;
+  width: auto;
+}
+
+.film[data-state='off'] .cap {
+  display: block;
+  max-width: 62rem;
+  opacity: 1 !important;
+  padding: 0;
+  pointer-events: auto;
+  position: static;
+  text-align: left;
+  transform: none !important;
+  width: auto;
+}
+
+.film[data-state='off'] .cap p {
+  margin-inline: 0;
+}
+
+.film[data-state='off'] .stack li {
+  opacity: 1;
+}
+
+.film[data-state='off'] .cap::before {
+  display: none;
+}
+
+.film[data-state='off'] h2.sr-only {
+  clip-path: none;
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  height: auto;
+  position: static;
+  width: auto;
+}
+
+.film[data-state='off'] .still {
+  display: block;
+  margin-top: 1.5rem;
+  max-height: 26rem;
+  width: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .cap p.cue {
+    animation: none;
+  }
+
+  .film-pause {
+    display: none;
   }
 }
